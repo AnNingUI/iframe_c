@@ -1,0 +1,341 @@
+/* ----------------------------------------------------------------------
+   Catppuccin ergonomic UI CSS for Tauri
+   - Transparent background
+   - Mouse passes through transparent areas
+   - Navbar floating overlay (does not push iframe)
+   - Titlebar & navbar clickable
+---------------------------------------------------------------------- */
+
+/* -------------------- Theme variables (Catppuccin Mocha) -------------------- */
+:root {
+    --ctp-bg: #1e1e2e;
+    --ctp-surface: #181825;
+    --ctp-accent: #89b4fa;
+    --ctp-text: #cdd6f4;
+    --ctp-text-l: #d2d8ec;
+    --ctp-subtext: #a6adc8;
+    --ctp-hover: #313244;
+    --ctp-border: #2a2a39;
+    --ctp-red: #f38ba8;
+    --ctp-green: #a6e3a1;
+    --ctp-yellow: #f9e2af;
+
+    --ui-radius: 12px;
+    --control-height: 44px;
+    --titlebar-height: 36px;
+    --navbar-height: 54px;
+    --max-content-width: 1100px;
+
+    font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ctp-text);
+    background-color: transparent;
+}
+
+/* Light variant */
+@media (prefers-color-scheme: light) {
+    :root {
+        --ctp-bg: #eff1f5;
+        --ctp-surface: #ffffff;
+        --ctp-accent: #6c8cff;
+        --ctp-text: #303446;
+        --ctp-subtext: #6b7089;
+        --ctp-hover: #e6e9ef;
+        --ctp-border: #e1e3ea;
+        --ctp-red: #e64553;
+        --ctp-green: #40a02b;
+        --ctp-yellow: #df8e1d;
+    }
+}
+
+/* -------------------- Base reset & layout -------------------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+    background: transparent;
+}
+
+body {
+    color: var(--ctp-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    font-synthesis: none;
+    line-height: 1.5;
+    pointer-events: none; /* transparent areas pass through */
+}
+
+/* -------------------- App container -------------------- */
+.app-container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+}
+
+/* -------------------- Titlebar -------------------- */
+.titlebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--titlebar-height);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 0 12px;
+    z-index: 1200;
+    /* var(--ctp-accent) 0.5 */
+    background: linear-gradient(180deg, var(--ctp-accent), #6c8cffbf);
+    border-bottom: 1px solid var(--ctp-border);
+    backdrop-filter: blur(4px);
+    user-select: none;
+    pointer-events: auto; /* allow click */
+}
+
+/* drag region */
+.titlebar .drag-region {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    -webkit-app-region: drag;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.titlebar .title {
+    z-index: 2;
+    padding-left: 8px;
+    font-weight: 600;
+    color: var(--ctp-text);
+    user-select: none;
+}
+
+.titlebar .controls {
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.titlebar button {
+    appearance: none;
+    border: 1px solid transparent;
+    height: 32px;
+    min-width: 40px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ctp-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+        background 150ms ease,
+        transform 80ms ease;
+    pointer-events: auto; /* clickable */
+}
+
+.titlebar button:hover {
+    background: var(--ctp-hover);
+    transform: translateY(-1px);
+}
+
+.titlebar button:active {
+    transform: translateY(0);
+}
+
+.titlebar button:focus-visible {
+    outline: 3px solid rgba(137, 180, 250, 0.18);
+    outline-offset: 2px;
+    border-radius: 10px;
+}
+
+/* special color cues */
+#titlebar-close:hover {
+    background: var(--ctp-red);
+    color: white;
+}
+#titlebar-minimize:hover {
+    color: var(--ctp-yellow);
+}
+#titlebar-maximize:hover {
+    color: var(--ctp-green);
+}
+
+/* -------------------- Navbar (floating overlay) -------------------- */
+.navbar {
+    position: fixed;
+    top: var(--titlebar-height);
+    left: 0;
+    right: 0;
+    height: var(--navbar-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    z-index: 1100;
+    background: rgba(46, 46, 237, 0.937);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--ctp-border);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    transform: translateY(0);
+    opacity: 0.5;
+    transition:
+        transform 180ms cubic-bezier(0.2, 0.9, 0.2, 1),
+        opacity 140ms ease;
+    pointer-events: auto; /* clickable */
+}
+
+.navbar-hidden {
+    transform: translateY(-10px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.url-form {
+    width: 100%;
+    max-width: var(--max-content-width);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+}
+
+.url-input {
+    width: 100%;
+    height: var(--control-height);
+    padding: 5px 8px;
+    border-radius: calc(var(--ui-radius) * 0.8);
+    border: 1px solid var(--ctp-border);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+    color: var(--ctp-text-l);
+    font-size: 16px;
+    caret-color: var(--ctp-accent);
+    transition:
+        box-shadow 120ms ease,
+        border-color 120ms ease;
+    appearance: none;
+}
+
+.url-input::placeholder {
+    color: var(--ctp-subtext);
+    opacity: 0.9;
+}
+
+.url-input:focus {
+    border-color: var(--ctp-accent);
+    box-shadow: 0 8px 24px rgba(137, 180, 250, 0.06);
+}
+
+/* -------------------- Iframe / Main content -------------------- */
+.content {
+    position: absolute;
+    top: var(--titlebar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.browser-iframe {
+    padding: 2px 2px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    pointer-events: auto;
+    z-index: 0;
+}
+
+/* Optional top gradient for navbar */
+.navbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -12px;
+    height: 12px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent);
+}
+
+/* -------------------- Buttons & inputs -------------------- */
+input,
+button,
+textarea,
+select {
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ctp-text);
+}
+
+button {
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 0.5em 1em;
+    border: 1px solid transparent;
+    background: transparent;
+    transition:
+        background 120ms ease,
+        border-color 120ms ease;
+    pointer-events: auto;
+}
+
+button:hover {
+    border-color: var(--ctp-accent);
+    background: var(--ctp-hover);
+}
+
+:focus-visible {
+    outline: 3px solid rgba(137, 180, 250, 0.18);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+/* -------------------- Responsive -------------------- */
+@media (max-width: 720px) {
+    :root {
+        --navbar-height: 56px;
+        --control-height: 46px;
+        --titlebar-height: 40px;
+    }
+
+    .url-input {
+        font-size: 14px;
+        padding: 10px 12px;
+    }
+
+    .titlebar {
+        padding: 0 8px;
+    }
+
+    .titlebar button {
+        min-width: 36px;
+        height: 30px;
+    }
+
+    .app-name {
+        display: none;
+    }
+}
+
+.v-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
